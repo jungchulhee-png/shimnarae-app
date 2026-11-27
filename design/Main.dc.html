@@ -317,7 +317,7 @@ main > *{flex-shrink:0}
 </section>
 <section style="background: #FFFFFF; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
 <h2 style="margin: 0; font-size: 16px">자가진단 결과</h2>
-<sc-for list="{{ testLog }}" as="tg" hint-placeholder-count="1"><span style="font-size: 14px; color: #33443A">{{ tg.text }}</span></sc-for>
+<sc-for list="{{ testLog }}" as="tg" hint-placeholder-count="2"><div style="display: flex; flex-direction: column; gap: 2px; padding: 8px 0; border-bottom: 1px solid #EEF2EF"><span style="font-size: 12px; color: #55635A">{{ tg.time }}</span><span style="font-size: 14px; color: #33443A">{{ tg.text }}</span></div></sc-for>
 <sc-if value="{{ noTest }}" hint-placeholder-val="{{ true }}"><span style="font-size: 14px; color: #55635A">아직 검사하지 않았어요.</span></sc-if>
 </section>
 <p style="margin: 0; font-size: 12px; color: #55635A; line-height: 1.5">기록은 이 휴대폰(브라우저) 안에만 저장되고 어디로도 전송되지 않아요. 앱을 지우거나 브라우저 데이터를 지우면 함께 지워져요.</p>
@@ -373,12 +373,13 @@ class Component extends DCLogic {
   constructor(props) {
     super(props);
     let saved = {}; try { saved = JSON.parse(localStorage.getItem('shimnarae.v1') || '{}') || {}; } catch (e) { saved = {}; }
-    this.state = { screen: 'home', mood: null, moodLog: Array.isArray(saved.moodLog) ? saved.moodLog : [], results: saved.results || {}, confirmClear: false, answers: [null, null, null, null, null], testDone: false, lastScore: null,
+    this.state = { screen: 'home', mood: null, moodLog: Array.isArray(saved.moodLog) ? saved.moodLog : [], results: saved.results || {}, testHist: Array.isArray(saved.testHist) ? saved.testHist : [], confirmClear: false, answers: [null, null, null, null, null], testDone: false, lastScore: null,
       breathing: false, phase: 0, sec: 4, cycles: 0, step: 1, method: null, topic: null, slot: null, bookings: [], remaining: 3, sos: false, openRight: null };
   }
-  persist(moodLog, results) {
-    try { localStorage.setItem('shimnarae.v1', JSON.stringify({ moodLog: moodLog.slice(0, 300), results: results || {} })); } catch (e) {}
+  persist(moodLog, results, testHist) {
+    try { localStorage.setItem('shimnarae.v1', JSON.stringify({ moodLog: moodLog.slice(0, 300), results: results || {}, testHist: (testHist || []).slice(0, 300) })); } catch (e) {}
   }
+  stamp() { const d = new Date(); return d.getFullYear() + '. ' + (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
   componentDidMount() {
     this.fadeT = setTimeout(() => this.setState({ splashFade: true }), 1700);
     this.splashT = setTimeout(() => this.setState({ splashDone: true }), 2000);
@@ -404,7 +405,7 @@ class Component extends DCLogic {
     const saveEntry = () => {
       const d = new Date(); const t = d.getFullYear() + '. ' + (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
       const txt = note.trim();
-      const nl = [{ time: t, label: mcur.label, note: txt, hasNote: txt.length > 0 }].concat(s.moodLog); this.persist(nl, s.results); this.setState({ saved: true, note: '', moodLog: nl });
+      const nl = [{ time: t, label: mcur.label, note: txt, hasNote: txt.length > 0 }].concat(s.moodLog); this.persist(nl, s.results, s.testHist); this.setState({ saved: true, note: '', moodLog: nl });
     };
     const rec = mcur ? { text: mcur.text, label: mcur.rl, go: go(mcur.to) } : { text: '', label: '', go: null };
 
@@ -448,7 +449,8 @@ class Component extends DCLogic {
       band = level >= 2 ? { title: b[1], desc: b[2], label: '상담 신청', go: go('counsel') } : { title: b[1], desc: b[2], label: '셀프케어 하기', go: go('selfcare') }; }
     const dep9 = tid === 'dep' && done && ans[8] > 0;
     const submitScale = () => { const r = Object.assign({}, results); r[tid] = score + '/' + cur.max + ' ' + band.title;
-      this.persist(s.moodLog, r); this.setState({ doneT: Object.assign({}, s.doneT, { [tid]: true }), results: r }); };
+      const th = [{ time: this.stamp(), title: TESTS[tid].title, result: r[tid] }].concat(s.testHist || []);
+      this.persist(s.moodLog, r, th); this.setState({ doneT: Object.assign({}, s.doneT, { [tid]: true }), results: r, testHist: th }); };
 
     const sv = s.sui || {};
     const YN = [['있다', 'yes'], ['없다', 'no']];
@@ -466,8 +468,10 @@ class Component extends DCLogic {
     if (sv.q0 === 'yes' && (sv.q3 > 0 || sv.q4 === 'no')) suiRes = { title: '위험성 높음', bg: '#FFF1EA', line: '#C2410C', desc: '지금 많이 힘든 상태일 수 있어요. 혼자 있지 말고 바로 109에 전화하거나 믿을 수 있는 사람, 전문가에게 도움을 요청하세요.' };
     else if (sv.q0 === 'yes' && (sv.q1 === 'yes' || sv.q2 === 'yes')) suiRes = { title: '위험성 낮음', bg: '#FFF8EC', line: '#9A5B00', desc: '위험한 생각이나 행동이 있었지만 지금 바로 행동할 위험은 높지 않은 것으로 보여요. 상담사와 이야기를 나눠 보길 권해요.' };
     else suiRes = { title: '위험성 거의 없음', bg: '#FFFFFF', line: '#2F6B4F', desc: '지금은 자살 위험이 거의 없는 것으로 보여요. 그래도 마음이 힘들 땐 언제든 도움을 요청하세요.' };
-    const suiSubmit = () => { const r = Object.assign({}, results); r.sui = suiRes.title; this.persist(s.moodLog, r); this.setState({ suiDone: true, results: r }); };
-    const testLog = ['dep', 'anx', 'som', 'sui'].filter((id) => results[id]).map((id) => ({ text: TESTS[id].title + ' · ' + results[id] }));
+    const suiSubmit = () => { const r = Object.assign({}, results); r.sui = suiRes.title; const th = [{ time: this.stamp(), title: TESTS.sui.title, result: r.sui }].concat(s.testHist || []);
+      this.persist(s.moodLog, r, th); this.setState({ suiDone: true, results: r, testHist: th }); };
+    const testLog = (s.testHist && s.testHist.length) ? s.testHist.map((h) => ({ time: h.time, text: h.title + ' · ' + h.result }))
+      : ['dep', 'anx', 'som', 'sui'].filter((id) => results[id]).map((id) => ({ time: '', text: TESTS[id].title + ' · ' + results[id] }));
 
     const VIDEOS = [
       { title: '현재를 느끼는 바디 스캔', len: '약 10분', tint: '#E3EFE7', meta: '얼루어 코리아 · 잠깐 기다리는 틈에', url: 'https://www.youtube.com/watch?v=7glwU3XlDac' },
@@ -723,9 +727,9 @@ class Component extends DCLogic {
       restartCounsel: () => this.setState({ step: 1, method: null, topic: null, slot: null }),
       centers: centers, localCenters: localCenters,
       moodLog: s.moodLog, noMood: s.moodLog.length === 0,
-      hasRecords: s.moodLog.length > 0 || Object.keys(s.results || {}).length > 0, confirmClear: !!s.confirmClear, notConfirmClear: !s.confirmClear,
+      hasRecords: s.moodLog.length > 0 || Object.keys(s.results || {}).length > 0 || (s.testHist || []).length > 0, confirmClear: !!s.confirmClear, notConfirmClear: !s.confirmClear,
       askClear: () => this.setState({ confirmClear: true }), cancelClear: () => this.setState({ confirmClear: false }),
-      doClear: () => { try { localStorage.removeItem('shimnarae.v1'); } catch (e) {} this.setState({ moodLog: [], results: {}, confirmClear: false }); }, bookings: s.bookings, noBooking: s.bookings.length === 0,
+      doClear: () => { try { localStorage.removeItem('shimnarae.v1'); } catch (e) {} this.setState({ moodLog: [], results: {}, testHist: [], confirmClear: false }); }, bookings: s.bookings, noBooking: s.bookings.length === 0,
       tabs: tabs, sos: s.sos, splash: !s.splashDone, splashOpacity: s.splashFade ? 0 : 1,
       openSos: () => this.setState({ sos: true }), closeSos: () => this.setState({ sos: false }),
       sosBreath: () => { this.go('selfcare'); }
