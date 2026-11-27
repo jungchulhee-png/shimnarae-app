@@ -5,7 +5,8 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "sync": "node scripts/build.mjs && npx cap sync android",
-    "preview": "node scripts/build.mjs && cd www && python3 -m http.server 8080"
+    "preview": "node scripts/build.mjs && cd www && python3 -m http.server 8080",
+    "build:web": "node scripts/build-web.mjs"
   },
   "keywords": [],
   "author": "",
@@ -15,8 +16,12 @@
     "@capacitor/app": "^7.1.2",
     "@capacitor/cli": "^7.6.11",
     "@capacitor/core": "^7.6.11",
+    "@capacitor/local-notifications": "^7.0.7",
     "@fontsource/noto-sans-kr": "^5.3.1",
     "preact": "^10.29.8"
   },
-  "private": true
+  "private": true,
+  "devDependencies": {
+    "esbuild": "^0.24.2"
+  }
 }
