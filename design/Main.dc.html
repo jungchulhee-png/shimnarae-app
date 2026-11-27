@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>쉼,나래 첫 화면</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Noto Sans KR',system-ui,sans-serif}
+a{color:#2F6B4F}a:hover{color:#1E4A36}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #8DBFA3;outline-offset:2px}
+@keyframes snPop{from{opacity:0;transform:scale(.92) translateY(10px)}to{opacity:1;transform:none}}
+@keyframes snDot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-4px)}}
+.sn-pop{animation:snPop .6s ease-out both}
+.sn-dot{animation:snDot 1s ease-in-out infinite}
+main > *{flex-shrink:0}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; display: flex; flex-direction: column; background: #F4F7F3; color: #1F2A24; overflow: hidden; font-family: 'Noto Sans KR', system-ui, sans-serif">
+
+<header style="display: flex; align-items: center; justify-content: space-between; padding: 18px 20px 12px; background: #F4F7F3">
+<div style="display: flex; align-items: center; gap: 10px">
+<sc-if value="{{ notHome }}" hint-placeholder-val="{{ false }}">
+<button onClick="{{ goBack }}" aria-label="뒤로" style="width: 44px; height: 44px; margin-left: -10px; border: none; background: none; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F2A24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+</sc-if>
+<div style="display: flex; flex-direction: column">
+<span style="font-size: 20px; font-weight: 700; color: #2F6B4F; letter-spacing: -0.5px">쉼,나래</span>
+<span style="font-size: 12px; color: #55635A">{{ screenTitle }}</span>
+</div>
+</div>
+<button onClick="{{ openSos }}" style="height: 44px; padding: 0 14px; border: none; border-radius: 22px; background: #C2410C; color: #FFFFFF; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 6px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>긴급 도움</button>
+</header>
+
+<main style="flex: 1; min-height: 0; overflow-y: auto; padding: 4px 20px 24px; display: flex; flex-direction: column; gap: 14px">
+
+<sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+<section style="background: #FFFFFF; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<div>
+<h1 style="margin: 0; font-size: 20px; font-weight: 700">오늘 마음은 어떤가요?</h1>
+<p style="margin: 4px 0 0; font-size: 14px; color: #55635A">기분을 고르고, 오늘 있었던 일을 짧게 남겨 보세요.</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{ moods }}" as="m" hint-placeholder-count="5">
+<button onClick="{{ m.pick }}" aria-pressed="{{ m.pressed }}" style="min-height: 72px; border-radius: 14px; border: 2px solid {{ m.border }}; background: {{ m.bg }}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 6px 0">
+<span style="width: 22px; height: 22px; border-radius: 11px; background: {{ m.dot }}" aria-hidden="true"></span>
+<span style="font-size: 12px; font-weight: 500; color: #1F2A24">{{ m.label }}</span>
+</button>
+</sc-for>
+</div>
+<sc-if value="{{ writing }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="today-note" style="font-size: 14px; font-weight: 500">오늘 있었던 일 <span style="font-weight: 400; color: #55635A">(선택)</span></label>
+<textarea id="today-note" value="{{ note }}" onChange="{{ onNote }}" maxLength="300" rows="4" placeholder="예) 오전 민원 응대가 길어져서 점심을 거의 못 먹었다. 동료가 커피를 사 줘서 조금 풀렸다." style="box-sizing: border-box; width: 100%; resize: none; border: 1.5px solid #C9D6CD; border-radius: 12px; padding: 12px; font-family: inherit; font-size: 14px; line-height: 1.5; color: #1F2A24; background: #FBFCFB"></textarea>
+<div style="display: flex; justify-content: space-between; align-items: center">
+<span style="font-size: 12px; color: #55635A">{{ noteCount }} / 300 · 나만 볼 수 있어요</span>
+<button onClick="{{ saveEntry }}" style="min-height: 44px; padding: 0 18px; border: none; border-radius: 12px; background: #2F6B4F; color: #FFFFFF; font-size: 14px; font-weight: 700">기록하기</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ saved }}" hint-placeholder-val="{{ false }}">
+<div style="background: #E3EFE7; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 13px; font-weight: 700; color: #2F6B4F">오늘의 기록을 저장했어요</span>
+<p style="margin: 0; font-size: 14px; line-height: 1.5">{{ rec.text }}</p>
+<button onClick="{{ rec.go }}" style="align-self: flex-start; min-height: 44px; padding: 0 16px; border: none; border-radius: 12px; background: #2F6B4F; color: #FFFFFF; font-size: 14px; font-weight: 700">{{ rec.label }}</button>
+</div>
+</sc-if>
+</section>
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<button onClick="{{ goTest }}" style="min-height: 128px; border: none; border-radius: 18px; background: #FFFFFF; padding: 16px; text-align: left; display: flex; flex-direction: column; justify-content: space-between">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2F6B4F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>
+<span><span style="display: block; font-size: 16px; font-weight: 700; color: #1F2A24">자가진단</span><span style="display: block; font-size: 12px; color: #55635A; margin-top: 2px">우울·불안·신체·자살위험성</span></span>
+</button>
+<button onClick="{{ goSelfcare }}" style="min-height: 128px; border: none; border-radius: 18px; background: #FFFFFF; padding: 16px; text-align: left; display: flex; flex-direction: column; justify-content: space-between">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2F6B4F" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>
+<span><span style="display: block; font-size: 16px; font-weight: 700; color: #1F2A24">셀프케어</span><span style="display: block; font-size: 12px; color: #55635A; margin-top: 2px">3~5분 호흡·명상·수면</span></span>
+</button>
+<button onClick="{{ goRights }}" style="min-height: 128px; border: none; border-radius: 18px; background: #FFFFFF; padding: 16px; text-align: left; display: flex; flex-direction: column; justify-content: space-between">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2F6B4F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>
+<span><span style="display: block; font-size: 16px; font-weight: 700; color: #1F2A24">내 권리 안내</span><span style="display: block; font-size: 12px; color: #55635A; margin-top: 2px">직장내 괴롭힘, 악성민원 매뉴얼</span></span>
+</button>
+<button onClick="{{ goCounsel }}" style="min-height: 128px; border: none; border-radius: 18px; background: #2F6B4F; padding: 16px; text-align: left; display: flex; flex-direction: column; justify-content: space-between">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>
+<span><span style="display: block; font-size: 16px; font-weight: 700; color: #FFFFFF">상담 신청</span><span style="display: block; font-size: 12px; color: #E3EFE7; margin-top: 2px">직원 상담실 심청이·가까운 상담소</span></span>
+</button>
+</div>
+
+<button onClick="{{ goCenter }}" style="min-height: 64px; border: none; border-radius: 18px; background: #FFFFFF; padding: 14px 16px; display: flex; align-items: center; gap: 12px; text-align: left">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2F6B4F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+<span style="flex: 1"><span style="display: block; font-size: 15px; font-weight: 700; color: #1F2A24">센터·프로그램 안내</span><span style="display: block; font-size: 12px; color: #55635A">인사혁신처 공무원 마음건강센터, 단체 프로그램</span></span>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#55635A" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+</button>
+</sc-if>
+
+<sc-if value="{{ isTest }}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{ testMenu }}" hint-placeholder-val="{{ true }}">
+<p style="margin: 0; font-size: 14px; color: #55635A; line-height: 1.5">확인하고 싶은 검사를 골라 주세요. 국가트라우마센터 자가진단 도구를 바탕으로 구성했어요.</p>
+<sc-for list="{{ testList }}" as="tl" hint-placeholder-count="4">
+<button onClick="{{ tl.open }}" style="min-height: 76px; border: none; border-radius: 16px; background: #FFFFFF; padding: 14px 16px; display: flex; align-items: center; gap: 12px; text-align: left">
+<span style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px; background: {{ tl.tint }}; color: #1F2A24; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{ tl.short }}</span>
+<span style="flex: 1"><span style="display: block; font-size: 16px; font-weight: 700; color: #1F2A24">{{ tl.title }}</span><span style="display: block; font-size: 12px; color: #55635A; margin-top: 2px">{{ tl.sub }}</span><span style="display: block; font-size: 12px; font-weight: 700; color: #2F6B4F; margin-top: 2px">{{ tl.status }}</span></span>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#55635A" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+</button>
+</sc-for>
+<p style="margin: 0; font-size: 12px; color: #55635A; line-height: 1.5">자기보고식 검사라 정신의학적 진단을 뜻하지 않아요. 결과는 나만 볼 수 있어요.</p>
+</sc-if>
+
+<sc-if value="{{ inTest }}" hint-placeholder-val="{{ false }}">
+<button onClick="{{ backToList }}" style="align-self: flex-start; min-height: 40px; padding: 0 4px; border: none; background: none; font-size: 14px; font-weight: 500; color: #2F6B4F">← 검사 목록</button>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0; font-size: 19px">{{ cur.title }}</h2>
+<p style="margin: 0; font-size: 14px; color: #55635A; line-height: 1.5">{{ cur.guide }}</p>
+</div>
+</sc-if>
+
+<sc-if value="{{ scaleTest }}" hint-placeholder-val="{{ false }}">
+<sc-for list="{{ questions }}" as="q" hint-placeholder-count="5">
+<div style="background: #FFFFFF; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<p style="margin: 0; font-size: 15px; font-weight: 500; line-height: 1.5">{{ q.no }}. {{ q.text }}</p>
+<div style="display: grid; grid-template-columns: repeat({{ optCols }}, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{ q.opts }}" as="o" hint-placeholder-count="4">
+<button onClick="{{ o.pick }}" style="min-height: 44px; border-radius: 10px; border: 1.5px solid {{ o.border }}; background: {{ o.bg }}; color: {{ o.fg }}; font-size: 12px; font-weight: 500; padding: 4px 2px">{{ o.label }}</button>
+</sc-for>
+</div>
+</div>
+</sc-for>
+<sc-if value="{{ canSubmit }}" hint-placeholder-val="{{ false }}">
+<button onClick="{{ submitTest }}" style="min-height: 52px; border: none; border-radius: 14px; background: #2F6B4F; color: #FFFFFF; font-size: 16px; font-weight: 700">결과 보기</button>
+</sc-if>
+<sc-if value="{{ testDone }}" hint-placeholder-val="{{ false }}">
+<div style="background: #FFFFFF; border: 2px solid #2F6B4F; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 13px; color: #55635A">내 점수 {{ score }} / {{ cur.max }}</span>
+<span style="font-size: 20px; font-weight: 700; color: #2F6B4F">{{ band.title }}</span>
+<p style="margin: 0; font-size: 14px; line-height: 1.5">{{ band.desc }}</p>
+<sc-if value="{{ dep9 }}" hint-placeholder-val="{{ false }}">
+<div style="background: #FFF1EA; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 14px; line-height: 1.5; color: #7C2D12">9번 문항에 답해 주셨어요. 스스로를 해치고 싶은 생각이 든다면 혼자 견디지 말고 지금 이야기해 주세요.</span>
+<a href="tel:109" style="align-self: flex-start; min-height: 44px; padding: 0 16px; border-radius: 12px; background: #C2410C; color: #FFFFFF; font-size: 14px; font-weight: 700; text-decoration: none; display: flex; align-items: center">109에 전화하기 (24시간)</a>
+</div>
+</sc-if>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<button onClick="{{ band.go }}" style="min-height: 44px; padding: 0 16px; border: none; border-radius: 12px; background: #2F6B4F; color: #FFFFFF; font-size: 14px; font-weight: 700">{{ band.label }}</button>
+<button onClick="{{ resetTest }}" style="min-height: 44px; padding: 0 16px; border: 1.5px solid #C9D6CD; border-radius: 12px; background: #FFFFFF; color: #1F2A24; font-size: 14px">다시 하기</button>
+</div>
+<span style="font-size: 12px; color: #55635A">{{ cur.source }}</span>
+</div>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{ suiTest }}" hint-placeholder-val="{{ false }}">
+<sc-for list="{{ suiQs }}" as="q" hint-placeholder-count="1">
+<div style="background: #FFFFFF; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<p style="margin: 0; font-size: 15px; font-weight: 500; line-height: 1.5">{{ q.no }} {{ q.text }}</p>
+<div style="display: grid; grid-template-columns: repeat({{ q.cols }}, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{ q.opts }}" as="o" hint-placeholder-count="2">
+<button onClick="{{ o.pick }}" style="min-height: 44px; border-radius: 10px; border: 1.5px solid {{ o.border }}; background: {{ o.bg }}; color: {{ o.fg }}; font-size: 13px; font-weight: 500; padding: 4px 2px">{{ o.label }}</button>
+</sc-for>
+</div>
+</div>
+</sc-for>
+<sc-if value="{{ suiAskStop }}" hint-placeholder-val="{{ false }}">
+<div style="background: #FFFFFF; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+<label for="sui-stop" style="font-size: 15px; font-weight: 500">4-1. 무엇이 나를 멈추게 해 주나요? <span style="font-weight: 400; color: #55635A">(선택)</span></label>
+<textarea id="sui-stop" value="{{ suiStop }}" onChange="{{ onSuiStop }}" rows="3" maxLength="200" placeholder="예) 가족, 반려동물, 아직 하고 싶은 일" style="box-sizing: border-box; width: 100%; resize: none; border: 1.5px solid #C9D6CD; border-radius: 12px; padding: 12px; font-family: inherit; font-size: 14px; line-height: 1.5; background: #FBFCFB; color: #1F2A24"></textarea>
+</div>
+</sc-if>
+<sc-if value="{{ suiCanSubmit }}" hint-placeholder-val="{{ false }}">
+<button onClick="{{ suiSubmit }}" style="min-height: 52px; border: none; border-radius: 14px; background: #2F6B4F; color: #FFFFFF; font-size: 16px; font-weight: 700">결과 보기</button>
+</sc-if>
+<sc-if value="{{ suiDone }}" hint-placeholder-val="{{ false }}">
+<div style="background: {{ suiRes.bg }}; border: 2px solid {{ suiRes.line }}; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 13px; color: #55635A">자살 위험성</span>
+<span style="font-size: 20px; font-weight: 700; color: {{ suiRes.line }}">{{ suiRes.title }}</span>
+<p style="margin: 0; font-size: 14px; line-height: 1.5">{{ suiRes.desc }}</p>
+<a href="tel:109" style="min-height: 52px; border-radius: 14px; background: #C2410C; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; font-weight: 700"><span>자살예방상담전화 (24시간)</span><span style="font-size: 18px">109</span></a>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<button onClick="{{ goCounsel }}" style="min-height: 44px; padding: 0 16px; border: none; border-radius: 12px; background: #2F6B4F; color: #FFFFFF; font-size: 14px; font-weight: 700">상담 신청</button>
+<button onClick="{{ suiReset }}" style="min-height: 44px; padding: 0 16px; border: 1.5px solid #C9D6CD; border-radius: 12px; background: #FFFFFF; color: #1F2A24; font-size: 14px">다시 하기</button>
+</div>
+<span style="font-size: 12px; color: #55635A">{{ cur.source }}</span>
+</div>
+</sc-if>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{ isSelfcare }}" hint-placeholder-val="{{ false }}">
+<section style="background: #FFFFFF; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; align-items: center; gap: 14px">
+<h2 style="margin: 0; align-self: flex-start; font-size: 17px">박스 호흡 · 4초씩 4단계</h2>
+<div style="width: 220px; height: 220px; display: flex; align-items: center; justify-content: center">
+<div style="width: {{ breathSize }}px; height: {{ breathSize }}px; border-radius: 50%; background: #E3EFE7; border: 3px solid #2F6B4F; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: width 4s ease-in-out, height 4s ease-in-out">
+<span style="font-size: 18px; font-weight: 700; color: #2F6B4F">{{ phaseLabel }}</span>
+<span style="font-size: 28px; font-weight: 700; color: #1F2A24">{{ secLabel }}</span>
+</div>
+</div>
+<span style="font-size: 13px; color: #55635A">완료한 호흡 {{ cycles }}회</span>
+<button onClick="{{ toggleBreath }}" style="min-height: 52px; width: 100%; border: none; border-radius: 14px; background: #2F6B4F; color: #FFFFFF; font-size: 16px; font-weight: 700">{{ breathBtn }}</button>
+</section>
+<button onClick="{{ goVideos }}" style="width: 100%; min-height: 64px; border: none; border-radius: 16px; background: #FFFFFF; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; text-align: left; color: #1F2A24"><span><span style="display: block; font-size: 15px; font-weight: 500">마음챙김 영상</span><span style="display: block; font-size: 12px; color: #55635A">바디스캔·이완 명상 {{ videoCount }}편</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#55635A" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+<button onClick="{{ goRain }}" style="width: 100%; min-height: 64px; border: none; border-radius: 16px; background: #FFFFFF; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; text-align: left; color: #1F2A24"><span><span style="display: block; font-size: 15px; font-weight: 500">잠들기 전 빗소리</span><span style="display: block; font-size: 12px; color: #55635A">어두운 화면 수면 영상 {{ rainCount }}편</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#55635A" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+</sc-if>
+
+<sc-if value="{{ isVideos }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; font-size: 14px; color: #55635A; line-height: 1.5">몸의 감각을 차례로 살피며 긴장을 풀어 보세요. 상황에 맞는 영상을 골라 따라 하면 돼요.</p>
+<sc-for list="{{ videos }}" as="v" hint-placeholder-count="4">
+<a href="{{ v.url }}" target="_blank" rel="noopener" style="flex-shrink: 0; border-radius: 18px; background: #FFFFFF; overflow: hidden; display: flex; flex-direction: column; text-decoration: none; color: #1F2A24">
+<span style="height: 120px; background: {{ v.tint }}; display: flex; align-items: center; justify-content: center; position: relative">
+<span style="width: 52px; height: 52px; border-radius: 26px; background: #2F6B4F; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M8 4l12 8-12 8z"></path></svg></span>
+<span style="position: absolute; right: 10px; bottom: 10px; background: rgba(31,42,36,0.8); color: #FFFFFF; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 8px">{{ v.len }}</span>
+</span>
+<span style="padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 3px">
+<span style="font-size: 16px; font-weight: 700">{{ v.title }}</span>
+<span style="font-size: 13px; color: #55635A">{{ v.meta }}</span>
+</span>
+</a>
+</sc-for>
+<p style="margin: 0; font-size: 12px; color: #55635A">유튜브 새 탭에서 열려요 · 영상은 각 채널의 콘텐츠예요</p>
+</sc-if>
+
+<sc-if value="{{ isRain }}" hint-placeholder-val="{{ false }}">
+<div style="background: #1F2A36; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 16px; font-weight: 700; color: #FFFFFF">오늘 하루도 수고했어요</span>
+<span style="font-size: 13px; line-height: 1.5; color: #D5DCE6">화면 밝기를 낮추고, 소리는 작게 틀어 두세요. 모두 시간이 지나면 화면이 어두워지는 영상이에요.</span>
+</div>
+<sc-for list="{{ rains }}" as="v" hint-placeholder-count="4">
+<a href="{{ v.url }}" target="_blank" rel="noopener" style="flex-shrink: 0; border-radius: 18px; background: #FFFFFF; overflow: hidden; display: flex; text-decoration: none; color: #1F2A24">
+<span style="width: 96px; flex-shrink: 0; background: {{ v.tint }}; display: flex; align-items: center; justify-content: center">
+<span style="width: 44px; height: 44px; border-radius: 22px; background: rgba(255,255,255,0.18); border: 1.5px solid rgba(255,255,255,0.6); display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M8 4l12 8-12 8z"></path></svg></span>
+</span>
+<span style="flex: 1; padding: 12px 14px; display: flex; flex-direction: column; gap: 3px">
+<span style="font-size: 15px; font-weight: 700; line-height: 1.4">{{ v.title }}</span>
+<span style="font-size: 12px; color: #55635A; line-height: 1.5">{{ v.meta }}</span>
+<span style="align-self: flex-start; margin-top: 2px; font-size: 11px; font-weight: 700; color: #2F4A6B; background: #E3EAF3; padding: 2px 8px; border-radius: 8px">{{ v.len }}</span>
+</span>
+</a>
+</sc-for>
+<p style="margin: 0; font-size: 12px; color: #55635A">유튜브 새 탭에서 열려요 · 영상은 각 채널의 콘텐츠예요</p>
+</sc-if>
+
+<sc-if value="{{ isRights }}" hint-placeholder-val="{{ false }}">
+<div role="tablist" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; background: #E6ECE8; padding: 4px; border-radius: 14px">
+<sc-for list="{{ rightTabs }}" as="tb" hint-placeholder-count="2">
+<button role="tab" aria-selected="{{ tb.on }}" onClick="{{ tb.pick }}" style="min-height: 44px; border: none; border-radius: 11px; background: {{ tb.bg }}; color: {{ tb.fg }}; font-size: 15px; font-weight: 700">{{ tb.label }}</button>
+</sc-for>
+</div>
+<p style="margin: 0; font-size: 13px; color: #55635A; line-height: 1.6">{{ rightIntro }}</p>
+<nav class="rights-toc" aria-label="항목 목록" style="background: #FFFFFF; border-radius: 16px; padding: 8px 8px 8px; display: flex; flex-direction: column">
+<span style="padding: 6px 8px 4px; font-size: 12px; font-weight: 700; color: #55635A">항목을 누르면 그 내용만 바로 아래에 보여요</span>
+<sc-for list="{{ rightsAll }}" as="tc" hint-placeholder-count="6">
+<button type="button" onClick="{{ tc.jump }}" aria-pressed="{{ tc.on }}" style="width: 100%; min-height: 44px; padding: 6px 8px; border: none; border-radius: 10px; background: {{ tc.bg }}; display: flex; align-items: center; gap: 10px; text-align: left; color: #1F2A24"><span style="width: 24px; height: 24px; flex-shrink: 0; border-radius: 12px; background: #E3EFE7; color: #2F6B4F; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{ tc.no }}</span><span style="flex: 1; font-size: 14px; font-weight: 500">{{ tc.title }}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#55635A" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+</sc-for>
+</nav>
+<sc-if value="{{ rightFocused }}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{ showAllRights }}" style="align-self: flex-start; min-height: 40px; padding: 0 14px; border: 1.5px solid #2F6B4F; border-radius: 12px; background: #FFFFFF; color: #2F6B4F; font-size: 13px; font-weight: 700">전체 항목 펼쳐 보기</button>
+</sc-if>
+<sc-for list="{{ rights }}" as="r" hint-placeholder-count="6">
+<div class="rights-sec" style="flex-shrink: 0; background: #FFFFFF; border-radius: 16px; overflow: hidden">
+<div style="padding: 14px 16px 10px; border-bottom: 1px solid #EEF2EF; color: #1F2A24"><h3 style="margin: 0; font-size: 16px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 8px"><span>{{ r.no }}. {{ r.title }}</span></h3><span style="display: block; font-size: 12px; color: #55635A; margin-top: 2px">{{ r.sub }}</span></div>
+<div style="padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{ r.blocks }}" as="b" hint-placeholder-count="3">
+<sc-if value="{{ b.isStep }}" hint-placeholder-val="{{ false }}"><div style="display: flex; gap: 10px; align-items: flex-start"><span style="flex-shrink: 0; min-width: 44px; text-align: center; font-size: 11px; font-weight: 700; color: #FFFFFF; background: #2F6B4F; padding: 3px 6px; border-radius: 8px">{{ b.label }}</span><span><span style="display: block; font-size: 14px; font-weight: 700; line-height: 1.5">{{ b.title }}</span><span style="display: block; font-size: 13px; color: #33443A; line-height: 1.6">{{ b.text }}</span></span></div></sc-if>
+<sc-if value="{{ b.isSay }}" hint-placeholder-val="{{ false }}"><div style="background: #F4F7F3; border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.6; color: #1F2A24"><span style="font-weight: 700; color: #2F6B4F">이렇게 말해요 </span>“{{ b.text }}”</div></sc-if>
+<sc-if value="{{ b.isList }}" hint-placeholder-val="{{ false }}"><div style="font-size: 13px; line-height: 1.6; color: #33443A; padding-left: 12px; text-indent: -10px">• {{ b.text }}</div></sc-if>
+<sc-if value="{{ b.isText }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 13px; line-height: 1.6; color: #33443A">{{ b.text }}</p></sc-if>
+<sc-if value="{{ b.isHead }}" hint-placeholder-val="{{ false }}"><span style="margin-top: 4px; font-size: 13px; font-weight: 700; color: #2F6B4F">{{ b.text }}</span></sc-if>
+<sc-if value="{{ b.isNote }}" hint-placeholder-val="{{ false }}"><div style="background: #FFF8EC; border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.6; color: #6B4A00"><span style="font-weight: 700">꼭 기억하세요 </span>{{ b.text }}</div></sc-if>
+<sc-if value="{{ b.isRow }}" hint-placeholder-val="{{ false }}"><div style="border-top: 1px solid #EEF2EF; padding-top: 8px; font-size: 13px; line-height: 1.6; color: #33443A"><span style="display: block; font-weight: 700; color: #1F2A24">{{ b.label }}</span>{{ b.text }}</div></sc-if>
+<sc-if value="{{ b.isCall }}" hint-placeholder-val="{{ false }}"><a href="{{ b.href }}" target="_blank" rel="noopener" style="min-height: 44px; border-radius: 12px; border: 1.5px solid #2F6B4F; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; text-decoration: none; color: #1F2A24; font-size: 13px"><span style="font-weight: 500">{{ b.label }}</span><span style="font-weight: 700; color: #2F6B4F; flex-shrink: 0">{{ b.text }}</span></a></sc-if>
+</sc-for>
+</div>
+</div>
+</sc-for>
+<p style="margin: 0; font-size: 12px; color: #55635A; line-height: 1.6">{{ rightSource }}</p>
+</sc-if>
+
+<sc-if value="{{ isCounsel }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; font-size: 13px; color: #55635A; line-height: 1.5">금천구청 직원 전용 상담실과, 관내 직장인도 무료로 이용할 수 있는 곳이에요.</p>
+<sc-for list="{{ localCenters }}" as="ct" hint-placeholder-count="3">
+<div style="background: #FFFFFF; border-radius: 16px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; border: 2px solid {{ ct.line }}">
+<span><sc-if value="{{ ct.staff }}" hint-placeholder-val="{{ false }}"><span style="display: inline-block; margin-bottom: 4px; font-size: 11px; font-weight: 700; color: #FFFFFF; background: #2F6B4F; padding: 2px 8px; border-radius: 8px">직원 전용</span></sc-if><span style="display: block; font-size: 15px; font-weight: 700">{{ ct.name }}</span><span style="display: block; font-size: 12px; color: #55635A; line-height: 1.5">{{ ct.addr }}</span><span style="display: block; font-size: 12px; color: #2F6B4F; font-weight: 500">{{ ct.hours }}</span></span>
+<a href="{{ ct.href }}" style="flex-shrink: 0; min-height: 44px; padding: 0 12px; border-radius: 12px; background: #2F6B4F; color: #FFFFFF; font-size: 13px; font-weight: 700; text-decoration: none; display: flex; align-items: center">전화</a>
+</div>
+</sc-for>
+<h2 style="margin: 8px 0 0; font-size: 16px">온라인 상담 "다슬"(공무원연금공단)</h2>
+<a href="https://www.geps.or.kr/twp/welfare/instrFx/listInstrFx.ac?ctgry=hlth&amp;se=oncns" target="_blank" rel="noopener" style="background: #FFFFFF; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: #1F2A24">
+<span style="display: flex; align-items: center; gap: 10px">
+<span style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px; background: #E3EAF3; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2F4A6B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="13" height="12" rx="2"></rect><path d="M16 10l5-3v10l-5-3"></path></svg></span>
+<span><span style="display: block; font-size: 15px; font-weight: 700">집이나 사무실에서 받는 1:1 상담</span><span style="display: block; font-size: 12px; color: #55635A">재직 공무원 · 화상 또는 전화 · 1인 3회까지</span></span>
+</span>
+<span style="font-size: 13px; line-height: 1.6; color: #33443A">전문상담사와 가족·개인심리, 건강, 법률(민원), 재무, 진로, 부동산 고민을 나눌 수 있어요. 대면 상담이 필요하면 상담사와 협의해 진행해요.</span>
+<span style="align-self: flex-start; min-height: 44px; padding: 0 16px; border-radius: 12px; background: #2F6B4F; color: #FFFFFF; font-size: 14px; font-weight: 700; display: flex; align-items: center">홈페이지에서 신청하기 ↗</span>
+</a>
+</sc-if>
+
+<sc-if value="{{ isCenter }}" hint-placeholder-val="{{ false }}">
+<h2 style="margin: 0; font-size: 16px">공무원 마음건강센터 (인사혁신처)</h2>
+<div style="background: #E3EFE7; border-radius: 14px; padding: 12px 14px; font-size: 13px; line-height: 1.6">운영: 평일 10:00~19:00 (월·수·금 20:00까지), 매월 마지막 토 10:00~15:00 · 무료 · 공무원과 가족</div>
+<sc-for list="{{ centers }}" as="ct" hint-placeholder-count="2">
+<div style="background: #FFFFFF; border-radius: 16px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; border: 2px solid {{ ct.line }}">
+<a href="{{ ct.web }}" target="_blank" rel="noopener" style="flex: 1; min-height: 44px; text-decoration: none; color: #1F2A24"><span style="display: block; font-size: 15px; font-weight: 700">{{ ct.name }}</span><span style="display: block; font-size: 12px; color: #55635A">{{ ct.addr }}</span><span style="display: block; font-size: 12px; color: #2F6B4F; font-weight: 500">{{ ct.area }}</span><span style="display: block; font-size: 12px; color: #2F6B4F; font-weight: 700; margin-top: 4px; text-decoration: underline">홈페이지 보기 ↗</span></a>
+<a href="{{ ct.href }}" style="flex-shrink: 0; min-height: 44px; padding: 0 12px; border-radius: 12px; background: #2F6B4F; color: #FFFFFF; font-size: 13px; font-weight: 700; text-decoration: none; display: flex; align-items: center">전화</a>
+</div>
+</sc-for>
+<p style="margin: 0; font-size: 13px; color: #55635A; line-height: 1.6">단체 프로그램: 부서 유대감 증진, 명상·미술 체험, 민원담당자 특별프로그램, 고위험임무 PTSD 예방 등</p>
+</sc-if>
+
+<sc-if value="{{ isMy }}" hint-placeholder-val="{{ false }}">
+<section style="background: #FFFFFF; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 16px">기분 기록</h2>
+<sc-for list="{{ moodLog }}" as="ml" hint-placeholder-count="2"><div style="display: flex; flex-direction: column; gap: 2px; padding: 8px 0; border-bottom: 1px solid #EEF2EF"><span style="font-size: 14px; font-weight: 500">{{ ml.time }} · {{ ml.label }}</span><sc-if value="{{ ml.hasNote }}" hint-placeholder-val="{{ true }}"><span style="font-size: 13px; line-height: 1.5; color: #33443A; white-space: pre-line">{{ ml.note }}</span></sc-if></div></sc-for>
+<sc-if value="{{ noMood }}" hint-placeholder-val="{{ true }}"><span style="font-size: 14px; color: #55635A">아직 기록이 없어요. 홈에서 오늘 기분을 눌러 보세요.</span></sc-if>
+</section>
+<section style="background: #FFFFFF; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 16px">자가진단 결과</h2>
+<sc-for list="{{ testLog }}" as="tg" hint-placeholder-count="1"><span style="font-size: 14px; color: #33443A">{{ tg.text }}</span></sc-for>
+<sc-if value="{{ noTest }}" hint-placeholder-val="{{ true }}"><span style="font-size: 14px; color: #55635A">아직 검사하지 않았어요.</span></sc-if>
+</section>
+<p style="margin: 0; font-size: 12px; color: #55635A">시연용 화면이라 기록은 새로고침하면 사라져요.</p>
+</sc-if>
+
+</main>
+
+<nav style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: #FFFFFF; border-top: 1px solid #DDE6E0; padding: 6px 4px 18px">
+<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5">
+<button onClick="{{ t.go }}" aria-current="{{ t.current }}" style="min-height: 52px; border: none; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; font-weight: {{ t.weight }}; color: {{ t.color }}">
+<span style="width: 6px; height: 6px; border-radius: 3px; background: {{ t.dot }}" aria-hidden="true"></span>{{ t.label }}</button>
+</sc-for>
+</nav>
+
+<sc-if value="{{ sos }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; background: rgba(20,30,24,0.55); display: flex; align-items: flex-end">
+<div role="dialog" aria-label="긴급 도움" style="width: 100%; background: #FFFFFF; border-radius: 24px 24px 0 0; padding: 22px 20px 30px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<h2 style="margin: 0; font-size: 19px">지금 바로 도움을 받을 수 있어요</h2>
+<button onClick="{{ closeSos }}" aria-label="닫기" style="width: 44px; height: 44px; border: none; background: none; font-size: 22px; color: #55635A">×</button>
+</div>
+<p style="margin: 0; font-size: 14px; color: #55635A">24시간 연결됩니다. 위험한 상황이면 112·119에 먼저 전화하세요.</p>
+<a href="tel:109" style="min-height: 56px; border-radius: 14px; background: #C2410C; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; font-weight: 700"><span>자살예방상담전화</span><span style="font-size: 20px">109</span></a>
+<a href="tel:15770199" style="min-height: 56px; border-radius: 14px; border: 2px solid #C2410C; color: #9A3412; text-decoration: none; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; font-weight: 700"><span>정신건강위기상담</span><span>1577-0199</span></a>
+<a href="tel:0221004554" style="min-height: 56px; border-radius: 14px; border: 2px solid #C9D6CD; color: #1F2A24; text-decoration: none; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; font-weight: 500"><span>공무원 마음건강센터 (운영시간 내)</span><span>02-2100-4554</span></a>
+<button onClick="{{ sosBreath }}" style="min-height: 48px; border: none; border-radius: 14px; background: #E3EFE7; color: #1E4A36; font-size: 15px; font-weight: 700">혼자 진정하기: 1분 호흡</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ splash }}" hint-placeholder-val="{{ false }}">
+<div role="status" aria-label="쉼,나래 불러오는 중" style="position: absolute; inset: 0; z-index: 20; background: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; opacity: {{ splashOpacity }}; transition: opacity 0.3s ease">
+<img class="sn-pop" src="/_blob/3d3bc0db796a3131c9281785f481bbdb" alt="하트를 안고 편안하게 쉬는 금천구 캐릭터" style="width: 270px; height: 270px; object-fit: contain">
+<span class="sn-pop" style="font-size: 34px; font-weight: 700; color: #2F6B4F; letter-spacing: -1px; animation-delay: 0.15s">쉼,나래</span>
+<span class="sn-pop" style="font-size: 15px; color: #55635A; animation-delay: 0.25s">금천구 공무원 마음건강</span>
+<div style="display: flex; gap: 8px; margin-top: 24px" aria-hidden="true">
+<span class="sn-dot" style="width: 8px; height: 8px; border-radius: 4px; background: #E8336F"></span>
+<span class="sn-dot" style="width: 8px; height: 8px; border-radius: 4px; background: #FCD900; animation-delay: 0.15s"></span>
+<span class="sn-dot" style="width: 8px; height: 8px; border-radius: 4px; background: #9CC400; animation-delay: 0.3s"></span>
+</div>
+<span style="position: absolute; bottom: 36px; font-size: 12px; color: #55635A">서울특별시 금천구</span>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { screen: 'home', mood: null, moodLog: [], answers: [null, null, null, null, null], testDone: false, lastScore: null,
+      breathing: false, phase: 0, sec: 4, cycles: 0, step: 1, method: null, topic: null, slot: null, bookings: [], remaining: 3, sos: false, openRight: null };
+  }
+  componentDidMount() {
+    this.fadeT = setTimeout(() => this.setState({ splashFade: true }), 1700);
+    this.splashT = setTimeout(() => this.setState({ splashDone: true }), 2000);
+  }
+  componentWillUnmount() { clearInterval(this.timer); clearTimeout(this.fadeT); clearTimeout(this.splashT); }
+  stopBreath() { clearInterval(this.timer); this.timer = null; }
+  go(screen) { this.stopBreath(); const o = { screen: screen, sos: false, breathing: false }; if (screen === 'test') o.testId = null; this.setState(o); }
+  renderVals() {
+    const s = this.state;
+    const go = (x) => () => this.go(x);
+    const MOODS = [
+      { id: 'good', label: '좋아요', dot: '#6FAF8A', text: '좋은 날이네요. 오늘 기분을 기록해 두면 힘든 날 비교해 볼 수 있어요.', rl: '기록 보기', to: 'my' },
+      { id: 'ok', label: '괜찮아요', dot: '#A7C4B2', text: '무난한 하루예요. 3분 호흡으로 오후를 가볍게 시작해 보세요.', rl: '호흡하러 가기', to: 'selfcare' },
+      { id: 'tired', label: '지쳐요', dot: '#C9B98B', text: '많이 지치셨군요. 잠깐 멈추고 박스 호흡을 해 보세요.', rl: '호흡하러 가기', to: 'selfcare' },
+      { id: 'anx', label: '불안해요', dot: '#8FA6C9', text: '불안이 계속된다면 2분 자가진단으로 내 상태를 확인해 보세요.', rl: '자가진단 하기', to: 'test' },
+      { id: 'angry', label: '화나요', dot: '#D49A85', text: '민원이나 갈등 때문이라면 혼자 참지 마세요. 내 권리와 상담을 확인해 보세요.', rl: '상담 신청하기', to: 'counsel' }
+    ];
+    const moods = MOODS.map((m) => ({ label: m.label, dot: m.dot, pressed: s.mood === m.id,
+      border: s.mood === m.id ? '#2F6B4F' : '#E6ECE8', bg: s.mood === m.id ? '#E3EFE7' : '#FFFFFF',
+      pick: () => this.setState({ mood: m.id, saved: false }) }));
+    const mcur = MOODS.find((m) => m.id === s.mood);
+    const note = s.note || '';
+    const saveEntry = () => {
+      const d = new Date(); const t = (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      const txt = note.trim();
+      this.setState({ saved: true, note: '', moodLog: [{ time: t, label: mcur.label, note: txt, hasNote: txt.length > 0 }].concat(s.moodLog) });
+    };
+    const rec = mcur ? { text: mcur.text, label: mcur.rl, go: go(mcur.to) } : { text: '', label: '', go: null };
+
+    const F4 = ['전혀 없음', '며칠 동안', '7일 이상', '거의 매일'];
+    const TESTS = {
+      dep: { title: '우울 증상', short: '우울', tint: '#E3EAF3', scale: 'PHQ-9', period: '지난 2주', max: 27, opts: F4,
+        guide: '지난 2주 동안 아래 문제들로 얼마나 자주 불편을 겪었나요?',
+        source: '참고: 국가트라우마센터 우울증상 자가진단 (PHQ-9, Spitzer 외 1999)',
+        items: ['일에 흥미나 즐거움을 거의 느끼지 못했다', '기분이 가라앉거나 우울하거나 희망이 없다고 느꼈다', '잠들기 어렵거나 자주 깼다, 또는 너무 많이 잤다', '피곤하고 기운이 거의 없었다', '식욕이 줄었거나 지나치게 많이 먹었다', '내가 잘못했거나 실패했다는 생각에 나 자신이 싫었다', '신문을 읽거나 TV를 볼 때 집중하기 어려웠다', '다른 사람이 알아챌 만큼 말이나 행동이 느려졌다, 또는 안절부절못했다', '차라리 죽는 게 낫겠다거나 스스로를 해치고 싶다는 생각이 들었다'],
+        bands: [[4, '정상', '우울과 관련된 증상이 거의 없어요.'], [9, '경미한 수준', '가벼운 우울감이 있지만 일상에 큰 지장은 없는 수준이에요.'], [14, '중간 수준', '중간 정도의 우울감이 자주 있어요. 관심을 갖고 지켜봐 주세요.'], [19, '약간 심한 수준', '우울감이 자주 나타나요. 일이나 관계에 영향이 있다면 전문가 상담을 받아 보세요.'], [27, '심한 수준', '우울 증상이 자주, 심하게 나타나요. 추가 평가나 전문가의 도움을 권해요.']] },
+      anx: { title: '불안 증상', short: '불안', tint: '#EAE6F3', scale: 'GAD-7', period: '지난 2주', max: 21, opts: F4,
+        guide: '지난 2주 동안 아래 문제들로 얼마나 자주 불편을 겪었나요?',
+        source: '참고: 국가트라우마센터 불안증상 자가진단 (GAD-7, Spitzer 외 2006)',
+        items: ['초조하거나 불안하거나 조마조마했다', '걱정을 멈추거나 조절할 수 없었다', '여러 가지 일을 지나치게 걱정했다', '편하게 쉬기 어려웠다', '너무 안절부절못해서 가만히 있기 힘들었다', '쉽게 짜증이 나거나 화가 났다', '끔찍한 일이 생길 것처럼 두려웠다'],
+        bands: [[4, '정상', '지나친 걱정이나 불안은 없는 것으로 보여요.'], [9, '경미한 수준', '가벼운 걱정과 불안이 있어요. 스스로 살펴보며 관리해 주세요.'], [14, '중간 수준', '주의가 필요한 수준의 불안이에요. 추가 평가나 전문가의 도움을 권해요.'], [21, '심한 수준', '일상에 지장을 줄 만큼 불안이 심해요. 추가 평가나 전문가의 도움을 권해요.']] },
+      som: { title: '신체 증상', short: '신체', tint: '#F3EDE1', scale: 'PHQ-15', period: '지난 4주', max: 30, opts: ['전혀 시달리지 않음', '약간 시달림', '대단히 시달림'],
+        guide: '지난 4주 동안 아래 증상에 얼마나 자주 시달렸나요?',
+        source: '참고: 국가트라우마센터 신체증상 자가진단 (PHQ-15, Kroenke 외 2002)',
+        items: ['배가 아팠다', '허리가 아팠다', '팔, 다리, 관절이 아팠다', '생리통이나 생리 관련 문제가 있었다 (해당 없으면 ‘전혀’)', '머리가 아팠다', '가슴이 아팠다', '어지러웠다', '기절할 것 같았다', '심장이 두근거리거나 빨리 뛰었다', '숨이 찼다', '성관계 중 통증이나 문제가 있었다', '변비, 묽은 변, 설사가 있었다', '속이 메스껍거나 가스가 차거나 소화가 안 됐다', '피곤하거나 기운이 없었다', '잠들기 어렵거나 잠을 설쳤다'],
+        bands: [[4, '정상', '적응에 어려움을 줄 만한 신체 증상은 없어요.'], [9, '경미한 수준', '약간의 신체 불편감이 있어요. 스트레스 관리가 도움이 돼요.'], [14, '중간 수준', '신체 증상이 꽤 있어요. 추가 평가나 전문가의 도움을 권해요.'], [30, '심한 수준', '신체 증상이 넓고 자주, 심하게 나타나요. 추가 평가나 전문가의 도움을 권해요.']] },
+      sui: { title: '자살 위험성', short: '위험', tint: '#F6E2D9', scale: 'P4 선별검사', period: '현재', max: 0,
+        guide: '솔직하게 답해 주세요. 첫 질문에 ‘없다’라면 바로 결과를 볼 수 있어요.',
+        source: '참고: 국가트라우마센터 자살위험성 질문지 (P4 Screener, Dube 외 2010)' }
+    };
+    const pickBtn = (on) => ({ border: on ? '#2F6B4F' : '#DDE6E0', bg: on ? '#2F6B4F' : '#FFFFFF', fg: on ? '#FFFFFF' : '#1F2A24' });
+    const results = s.results || {};
+    const testList = ['dep', 'anx', 'som', 'sui'].map((id) => { const t = TESTS[id];
+      return { title: t.title, short: t.short, tint: t.tint, sub: t.scale + ' · ' + (t.items ? t.items.length + '문항' : '4~5문항') + ' · ' + t.period,
+        status: results[id] ? ('최근 결과: ' + results[id]) : '', open: () => this.setState({ testId: id }) }; });
+    const tid = s.testId || null;
+    const cur = tid ? TESTS[tid] : { title: '', guide: '', source: '', max: 0 };
+    const isScale = tid && tid !== 'sui';
+    const ans = (s.ans && tid && s.ans[tid]) || [];
+    const done = !!(s.doneT && s.doneT[tid]);
+    const questions = isScale ? cur.items.map((text, i) => ({ no: i + 1, text: text, opts: cur.opts.map((label, v) => Object.assign({ label: label,
+      pick: () => { const a = Object.assign({}, s.ans); const arr = (a[tid] || []).slice(); arr[i] = v; a[tid] = arr; this.setState({ ans: a, doneT: Object.assign({}, s.doneT, { [tid]: false }) }); } }, pickBtn(ans[i] === v))) })) : [];
+    const all = isScale && cur.items.every((_, i) => ans[i] !== undefined && ans[i] !== null);
+    const score = all ? ans.reduce((x, y) => x + y, 0) : 0;
+    let band = { title: '', desc: '', label: '', go: null }, level = 0;
+    if (isScale && all) { level = cur.bands.findIndex((b) => score <= b[0]); const b = cur.bands[level];
+      band = level >= 2 ? { title: b[1], desc: b[2], label: '상담 신청', go: go('counsel') } : { title: b[1], desc: b[2], label: '셀프케어 하기', go: go('selfcare') }; }
+    const dep9 = tid === 'dep' && done && ans[8] > 0;
+    const submitScale = () => { const r = Object.assign({}, results); r[tid] = score + '/' + cur.max + ' ' + band.title;
+      this.setState({ doneT: Object.assign({}, s.doneT, { [tid]: true }), results: r }); };
+
+    const sv = s.sui || {};
+    const YN = [['있다', 'yes'], ['없다', 'no']];
+    const suiQ = (key, no, text, opts) => ({ no: no, text: text, cols: opts.length, opts: opts.map((o) => Object.assign({ label: o[0],
+      pick: () => this.setState({ sui: Object.assign({}, sv, { [key]: o[1] }), suiDone: false }) }, pickBtn(sv[key] === o[1]))) });
+    const suiQs = [suiQ('q0', '', '당신 자신을 정말 해치겠다는 생각을 한 적이 있나요?', YN)];
+    if (sv.q0 === 'yes') {
+      suiQs.push(suiQ('q1', '1.', '이전에 자신을 위험에 빠뜨리는 행동을 한 적이 있나요?', YN));
+      suiQs.push(suiQ('q2', '2.', '자신을 해칠 방법에 대해 지금도 생각하고 있나요?', YN));
+      suiQs.push(suiQ('q3', '3.', '앞으로 한 달 안에 자신을 해치거나 삶을 끝내려는 생각을 실제로 행동에 옮길 것 같나요?', [['전혀 아니다', 0], ['약간 그렇다', 1], ['매우 그렇다', 2]]));
+      suiQs.push(suiQ('q4', '4.', '자신을 해치려는 행동을 멈추게 하거나 막아 주는 것이 있나요?', YN));
+    }
+    const suiComplete = sv.q0 === 'no' || (sv.q0 === 'yes' && sv.q1 && sv.q2 && sv.q3 !== undefined && sv.q4);
+    let suiRes;
+    if (sv.q0 === 'yes' && (sv.q3 > 0 || sv.q4 === 'no')) suiRes = { title: '위험성 높음', bg: '#FFF1EA', line: '#C2410C', desc: '지금 많이 힘든 상태일 수 있어요. 혼자 있지 말고 바로 109에 전화하거나 믿을 수 있는 사람, 전문가에게 도움을 요청하세요.' };
+    else if (sv.q0 === 'yes' && (sv.q1 === 'yes' || sv.q2 === 'yes')) suiRes = { title: '위험성 낮음', bg: '#FFF8EC', line: '#9A5B00', desc: '위험한 생각이나 행동이 있었지만 지금 바로 행동할 위험은 높지 않은 것으로 보여요. 상담사와 이야기를 나눠 보길 권해요.' };
+    else suiRes = { title: '위험성 거의 없음', bg: '#FFFFFF', line: '#2F6B4F', desc: '지금은 자살 위험이 거의 없는 것으로 보여요. 그래도 마음이 힘들 땐 언제든 도움을 요청하세요.' };
+    const suiSubmit = () => { const r = Object.assign({}, results); r.sui = suiRes.title; this.setState({ suiDone: true, results: r }); };
+    const testLog = ['dep', 'anx', 'som', 'sui'].filter((id) => results[id]).map((id) => ({ text: TESTS[id].title + ' · ' + results[id] }));
+
+    const VIDEOS = [
+      { title: '현재를 느끼는 바디 스캔', len: '약 10분', tint: '#E3EFE7', meta: '얼루어 코리아 · 잠깐 기다리는 틈에', url: 'https://www.youtube.com/watch?v=7glwU3XlDac' },
+      { title: '휴식과 회복을 위한 10분 바디스캔', len: '10분', tint: '#E3EAF3', meta: '피로 회복 · 잠들기 전에', url: 'https://www.youtube.com/watch?v=Rcjncn_iKqE' },
+      { title: '피로회복 이완명상', len: '앉아서', tint: '#F3EDE1', meta: '의자에 앉아 하는 바디스캔 · 사무실에서', url: 'https://www.youtube.com/watch?v=NsVVO9hnCJ4' },
+      { title: '바디스캔 (8주 마음챙김 클래스)', len: '24분', tint: '#EAE6F3', meta: '마보 · 깊이 배우고 싶을 때', url: 'https://www.youtube.com/watch?v=cS00m3ORA-g' }
+    ];
+    const RAINS = [
+      { title: '잠 잘 오는 포근한 빗소리', len: '10시간 · 5분 후 어두운 화면', tint: '#2B3A4F', meta: '거슬리지 않게 다듬은 부드러운 빗소리', url: 'https://www.youtube.com/watch?v=HmSE1V5kTIE' },
+      { title: '비오는 밤 빗소리', len: '10시간 · 어두운 화면', tint: '#26343F', meta: '가로등 빛을 가려 어둡게 찍은 밤비', url: 'https://www.youtube.com/watch?v=3TagQY0LKOM' },
+      { title: '주택가 골목 밤 빗소리', len: '10시간 · 10분 후 검은 화면', tint: '#2F3B45', meta: '골목에 조용히 내리는 밤비 소리', url: 'https://www.youtube.com/watch?v=-UroHDcKc6I' },
+      { title: '숙면 음악 + 잔잔한 빗소리', len: '10시간 · 음악 포함', tint: '#33405A', meta: '빗소리만 들으면 허전할 때', url: 'https://www.youtube.com/watch?v=Q3jUELKhu2w' }
+    ];
+    const PH = [{ t: '들이쉬기', z: 200 }, { t: '멈추기', z: 200 }, { t: '내쉬기', z: 110 }, { t: '멈추기', z: 110 }];
+    const toggleBreath = () => {
+      if (s.breathing) { this.stopBreath(); this.setState({ breathing: false }); return; }
+      this.setState({ breathing: true, phase: 0, sec: 4, cycles: 0 });
+      this.stopBreath();
+      this.timer = setInterval(() => {
+        let sec = this.state.sec - 1, phase = this.state.phase, cycles = this.state.cycles;
+        if (sec <= 0) { phase = (phase + 1) % 4; sec = 4; if (phase === 0) cycles += 1; }
+        this.setState({ sec: sec, phase: phase, cycles: cycles });
+      }, 1000);
+    };
+
+    const B = {
+      step: (label, title, text) => ({ isStep: true, label: label, title: title, text: text || '' }),
+      say: (text) => ({ isSay: true, text: text }),
+      li: (text) => ({ isList: true, text: text }),
+      txt: (text) => ({ isText: true, text: text }),
+      head: (text) => ({ isHead: true, text: text }),
+      note: (text) => ({ isNote: true, text: text }),
+      row: (label, text) => ({ isRow: true, label: label, text: text }),
+      call: (label, text, href) => ({ isCall: true, label: label, text: text, href: href })
+    };
+    const REPORT = B.step('보고', '상황이 끝나면 부서장에게 보고', '특이민원 발생보고서를 작성해 보고해요. 심적 고충이 크면 부서장 재량으로 휴게시간을 받을 수 있고, 그동안 업무대행자가 지정돼요.');
+    const LEGAL = B.step('부서장', '부서장이 법적 조치를 협의', '녹음·녹화 파일과 보고서를 검토해 서면 경고문(우편·SMS)을 보내고, 고소·고발은 전담대응팀(민원감사담당관, 기획예산과 등)과 협의해요.');
+    const COMPLAINT = [
+      { title: '기본 원칙: 나를 보호하는 법', sub: '민원처리법 제4조 · 혼자 감당하지 않기', blocks: [
+        B.txt('행정기관의 장은 민원인의 폭언·폭행, 목적이 정당하지 않은 반복 민원 등으로부터 민원 처리 담당자의 신체적·정신적 피해를 예방하고 치료할 조치를 해야 해요.'),
+        B.li('담당자는 기관장에게 보호 조치를 요구할 수 있고, 요구했다는 이유로 불이익을 주어서는 안 돼요.'),
+        B.li('일반 민원과 특이민원은 분리해서 대응해요. 위법행위는 민원서비스가 제한되고 처벌될 수 있다는 경각심을 줘요.'),
+        B.head('특이민원 대응 3원칙'),
+        B.li('침착하고 정중한 태도 유지, 감정적으로 맞대응하지 않기'),
+        B.li('법령과 규정에 근거한 원칙대로 대응하기'),
+        B.li('위법행위를 입증할 증거(녹음·녹화) 확보하기'),
+        B.note('조언·충고·언쟁은 피하고 사실과 법적 근거로만 말해요. 짧게, 정보 위주로, 친근하게, 단호하게(BIFF).')
+      ] },
+      { title: '전화 폭언(욕설·협박)', sub: '진정 요청 → 녹음 → 경고 후 종료', blocks: [
+        B.step('1단계', '진정을 요청하고 바로 녹음', '폭언이 멈추면 정상적으로 응대해요.'),
+        B.say('선생님, 폭언을 계속하시면 정상적인 상담이 어렵습니다. 화가 나시겠지만 마음을 가라앉히시고 차분히 말씀해 주셔야 도움을 드릴 수 있습니다.'),
+        B.step('2단계', '계속되면 법적 조치를 알리고 통화 종료'),
+        B.say('선생님, 더 이상 상담이 어렵습니다. 폭언을 계속하시면 관련 법령에 따라 처벌받을 수 있습니다. 통화를 종료하겠습니다.'),
+        REPORT, LEGAL,
+        B.note('같은 민원인이 다시 전화하면, 사과할 여지가 있을 때는 정상 응대하고 폭언이 이어지면 통화를 끝낸 뒤 상급자(팀장)가 대신 연락해 경고해요.')
+      ] },
+      { title: '전화 성희롱', sub: '녹음·경고 → 종료 → 상급자 대응', blocks: [
+        B.step('1단계', '녹음하고 처벌될 수 있음을 경고'),
+        B.say('방금 하신 말씀은 성희롱에 해당될 수 있으니 말씀을 삼가 주십시오. 성희롱을 계속하실 경우 관련 법령에 따라 처벌받을 수 있습니다.'),
+        B.step('2단계', '계속되면 통화 곤란을 안내하고 종료'),
+        REPORT, LEGAL,
+        B.note('녹음 사실을 미리 알리면 반복을 막는 데 도움이 되지만, 오히려 마찰이 커질 것 같으면 알리지 않아도 돼요(사전 고지 의무 없음).')
+      ] },
+      { title: '장시간·반복 전화, 상급자 연결 요구', sub: '1회 20분 권고 · 최대 30분', blocks: [
+        B.step('20분', '장시간 상담이 어렵다고 안내하고 용건 위주로 질문'),
+        B.say('선생님, 대기하고 계시는 다른 민원인이 계셔서 많은 시간을 할애해 드릴 수 없는 점 양해해 주시면 감사하겠습니다.'),
+        B.step('30분', '양해를 구하고 통화 종료'),
+        B.li('같은 내용으로 3회 이상 반복 전화하면, 이미 처리된 사항임을 설명하고 상담을 끝낼 수 있어요.'),
+        B.li('욕설·협박·성희롱이 있으면 통화 시간과 관계없이 바로 끝낼 수 있어요.'),
+        B.li('상급자 연결을 요구하면, 기관장에게서 처리 권한을 위임받은 담당자임을 설명하고, 그래도 원하면 팀장이 따로 연락드린다고 안내해요.'),
+        B.note('부서장은 장시간·반복 전화를 받은 직원에게 휴게시간을 줄 수 있어요.')
+      ] },
+      { title: '대면 폭언·성희롱', sub: '동료 도움 → 비상대응팀 → 퇴거·경찰', blocks: [
+        B.step('1단계', '진정을 요청하고 동료에게 도움 요청', '필요하면 바디캠으로 녹화·녹음해요. 도움 순서는 내 오른쪽 동료가 1순위, 왼쪽 동료가 2순위예요.'),
+        B.say('선생님 화가 나시겠지만, 차분하게 말씀해 주시면 감사하겠습니다. 폭언을 하시면 정상적인 상담이 어렵습니다.'),
+        B.step('2단계', '비상대응팀이 역할대로 움직여요', '팀장은 진정·경고·퇴거 안내, 동료는 팀장 지원·녹화·다른 민원인 대피·경찰 신고(비상벨)를 맡아요.'),
+        B.say('폭언을 계속하셨기 때문에 응대가 어렵습니다. 민원실에서 나가 주시기 바랍니다. 퇴거에 불응하시면 관련 법령에 따라 처벌받을 수 있습니다.'),
+        B.li('성희롱이 계속되면 상담을 끝내고, 팀장급 이상이 담당자와 민원인을 분리해 별도 공간에서 응대하며 경고해요.'),
+        REPORT, LEGAL,
+        B.note('퇴거는 말로만 안내하고 몸이 닿지 않게 하세요. 사소한 신체 접촉도 폭행으로 고소당할 수 있어요.')
+      ] },
+      { title: '폭력·기물 파손·위험물 소지', sub: '즉시 경찰 신고 · 대피 우선', blocks: [
+        B.step('1단계', '징후가 보이면 진정 요청, 동료 도움, 녹화', '진정되지 않고 폭력·파손이 예상되면 바로 경찰에 신고해요. 뜨거운 음료나 병에 든 음료는 내주지 않아요.'),
+        B.step('2단계', '발생하면 비상대응팀이 즉시 대응', '경찰 신고(비상벨), 피해 직원 상태 확인과 119 신고, 녹화, 다른 민원인 대피를 나눠 맡아요.'),
+        B.say('선생님, 지금 CCTV와 바디캠으로 상황이 녹화되고 있습니다. 진정하시고 원하시는 사항을 차분히 말씀해 주셔야 도움을 드릴 수 있습니다.'),
+        B.li('흉기 등 위험물을 가진 것이 확인되면 즉시 경찰에, 인화물질이면 119에도 신고해요.'),
+        B.li('민원실이나 자신의 몸에 불을 지르면 다른 사람을 대피시키고 비치된 소화기로 초기 진압하며 119에 신고해요.'),
+        B.li('피해 직원은 면담 후 바로 휴게시간을 받거나 조기 귀가(공무상 병가)할 수 있어요.'),
+        B.note('혼자 대응하지 마세요. 큰 소리를 지르거나 피하면 상대가 더 격해질 수 있으니 침착하게 동료에게 도움을 요청하세요.')
+      ] },
+      { title: '온라인·문서 민원의 폭언', sub: '보고 → 경고 문구 회신', blocks: [
+        B.step('1단계', '부서장에게 보고', '특이민원 발생보고서를 작성해요.'),
+        B.step('2단계', '경고 문구를 넣어 회신'),
+        B.say('귀하께서 제출하신 민원 내용 중 “○○”는 「○○법」에 의한 ○○죄에 해당될 수 있습니다. 앞으로도 같은 표현을 사용하시면 법적 조치 등을 취할 수 있음을 알려드리니 양지하여 주시기 바랍니다.'),
+        B.li('계속되면 부서장이 민원감사담당관, 기획예산과 등과 법적 조치를 협의해요.')
+      ] },
+      { title: '법적 대응 절차와 적용 법률', sub: '금천구 전담대응조직 · 30일 이내 지원 결정', blocks: [
+        B.head('금천구 전담대응조직'),
+        B.li('총괄 부구청장, 부조정관 행정안전국장'),
+        B.li('민원감사담당관: 피해신고 접수·긴급대응(현장구청장실팀), 현장조사(인권조사팀)'),
+        B.li('행정지원과: 인사상담·인사조치, 후속 지원 / 기획예산과: 법률상담·소송 지원'),
+        B.head('진행 순서'),
+        B.step('1', '피해 부서가 민원감사담당관(현장구청장실팀)에 신고'),
+        B.step('2', '전담대응팀이 진술·녹음·녹화 자료로 조사'),
+        B.step('3', '시민고충처리위원회 안건 상정 후 구청장 방침 결정', '지원 신청 후 특별한 사정이 없으면 30일 이내에 결정해요.'),
+        B.step('4', '기획예산과 중심으로 고소·고발, 법률자문'),
+        B.head('행위별 적용 법률'),
+        B.row('단순 폭언', '경범죄처벌법(불안감 조성) · 10만원 이하 벌금, 구류 또는 과료'),
+        B.row('모욕', '형법 제311조 · 1년 이하 징역·금고 또는 200만원 이하 벌금. 친고죄라 피해 직원이 직접 고소해야 해요.'),
+        B.row('협박', '형법 제136조(공무집행방해)·제283조 · 5년 이하 징역 또는 1천만원 이하 벌금'),
+        B.row('반복 전화로 공포심 유발', '정보통신망법 제74조 · 1년 이하 징역 또는 1천만원 이하 벌금'),
+        B.row('전화·문자 성희롱', '성폭력처벌법 제13조 · 2년 이하 징역 또는 2천만원 이하 벌금'),
+        B.row('폭행', '형법 제136조·제260조 · 5년 이하 징역 또는 1천만원 이하 벌금'),
+        B.row('상해', '형법 제257조·제136조 · 7년 이하 징역 등'),
+        B.row('업무방해', '형법 제136조·제314조 · 5년 이하 징역 또는 1천만원 이하 벌금')
+      ] },
+      { title: '피해 직원 보호와 지원', sub: '휴게·분리·진료비·법률지원', blocks: [
+        B.li('통화가 30분, 면담이 1시간 이상 이어지면 정중하게 끝낼 수 있고, 부서장 재량으로 휴게시간을 받아요.'),
+        B.li('피해 직원은 민원인과 분리돼 안전한 곳에서 진정하고, 필요하면 근무 위치를 바꿀 수 있어요.'),
+        B.li('병원 진료비·약제비를 1회 20만원까지 지원받아요. 진료일로부터 3개월 이내에 진단서와 영수증을 내요(중복 지원 불가).'),
+        B.li('정당한 응대에 대한 “불친절 공무원 신고”로 불이익을 주지 않아요. 기관이 사실을 확인해요.'),
+        B.li('공무집행방해·폭행·협박 등은 기관이 고소·고발해요. 모욕죄만 피해 직원이 직접 고소해요.'),
+        B.li('폭언·폭행, 위험물 소지, 부당한 반복 민원, 그 밖의 피해를 주는 민원인은 출입 제한·퇴거 조치할 수 있어요.'),
+        B.li('바디캠(2023년 4월 도입)은 위법행위의 증거가 필요할 때 사용해요. 개인 스마트폰으로 찍었다면 구 휴대용 보호장비 운영지침에 따라 파일을 관리해요.'),
+        B.head('직원 심리상담실 심청이'),
+        B.txt('행정지원과에 미리 예약하면 전문 상담사와 만나요. 매주 화요일 15:00~20:00, 1회 50분, 1~4회가 원칙이에요.'),
+        B.head('법률 상담과 소송 지원'),
+        B.call('대한법률구조공단 서울남부지부(금천구 관할)', '02-6923-9362', 'tel:0269239362'),
+        B.call('대한법률구조공단 상담', '132', 'tel:132'),
+        B.call('공무원연금공단 소송 지원(복지사업실)', '064-802-2234', 'tel:0648022234'),
+        B.li('공무원 책임보험: 민·형사 소송비용과 손해배상을 건당 3천만원까지, 1인 연 3회 보장해요.'),
+        B.li('공무상 요양: 업무로 생긴 질병은 공무원재해보상법에 따라 소속기관을 거쳐 공무원연금공단에 신청해요.')
+      ] }
+    ];
+    const BULLY = [
+      { title: '직장 내 괴롭힘이란?', sub: '3가지 요건 · 공무원에게 적용되는 규정', blocks: [
+        B.txt('직장에서의 지위나 관계의 우위를 이용해, 업무상 적정 범위를 넘어, 다른 사람에게 신체적·정신적 고통을 주거나 근무환경을 악화시키는 행위예요.'),
+        B.li('우위: 직위·직급뿐 아니라 나이, 학벌, 성별, 출신, 근속연수, 다수의 힘 등도 포함돼요.'),
+        B.li('장소: 사무실 밖, 사내 메신저, 단체 대화방, SNS도 해당돼요.'),
+        B.li('정당한 업무 지시, 합리적인 평가와 피드백은 괴롭힘이 아니에요. 행위의 반복성, 지속성, 피해 정도를 함께 봐요.'),
+        B.head('공무원에게는 어떤 규정이 적용되나요?'),
+        B.txt('근로기준법의 직장 내 괴롭힘 조항은 공무직 근로자에게 적용되고, 공무원은 공무원 행동강령의 부당행위(갑질) 금지 조항(제13조의3)과 「공공분야 갑질 근절 가이드라인」이 적용돼요. 행동강령 위반 부당행위는 징계 대상이에요.')
+      ] },
+      { title: '이런 행동이 해당될 수 있어요', sub: '공공분야 갑질 유형과 실제 사례', blocks: [
+        B.li('여러 사람 앞에서 비하하거나 모욕하기, 반말·욕설·고함'),
+        B.li('특정인에게만 회의나 정보를 알리지 않는 따돌림'),
+        B.li('합리적 이유 없이 업무에서 빼거나, 감당할 수 없는 업무를 몰아주기'),
+        B.li('개인 심부름 등 사적인 일을 반복해서 시키기'),
+        B.li('긴급하지 않은데 야근·주말 근무를 지시하기'),
+        B.li('연가나 병가를 타당한 이유 없이 거부하기'),
+        B.li('원하지 않는 회식·행사 참여를 강요하기, 불참하면 불이익을 암시하기'),
+        B.li('외모, 나이, 출신 지역 등을 지적하기'),
+        B.li('메신저·SNS로 반복해서 욕설이나 폭언 보내기'),
+        B.note('갑질 위험 자가진단(10문항, 문항당 0~4점)으로 우리 부서의 분위기를 점검해 볼 수 있어요.')
+      ] },
+      { title: '피해를 입었다면, 이렇게 해요', sub: '기록 → 상담 → 신고', blocks: [
+        B.step('기록', '언제, 어디서, 누가, 무엇을 했는지 바로 적어 두기', '목격한 동료가 있다면 이름도 함께 적어요.'),
+        B.step('증거', '메신저·메일·문자·업무 지시 자료 보관하기', '진단서나 상담 기록도 나중에 도움이 돼요.'),
+        B.step('상담', '혼자 참지 말고 믿을 수 있는 곳에 이야기하기', '직원 심리상담실 심청이, 공무원 마음건강센터, 온라인 상담 다슬을 이용할 수 있어요.'),
+        B.step('신고', '구 인권상담실이나 감사부서에 신고하기', '피해자 본인뿐 아니라 사실을 아는 사람도 신고할 수 있어요.'),
+        B.note('피해가 계속되면 퇴직·전보 전에 정식 절차로 신고하는 것이 좋아요. 행위자가 떠나면 조사가 어려워질 수 있어요.')
+      ] },
+      { title: '신고 후 절차와 피해자 보호', sub: '상담 · 조사 · 보호조치 · 징계', blocks: [
+        B.step('1', '접수와 상담', '피해자의 의사를 먼저 확인하고, 원하는 해결 방식(당사자 간 해결 또는 정식 조사)을 정해요.'),
+        B.step('2', '조사', '피해자·행위자·참고인 진술과 자료로 사실을 확인해요. 행위자와 이해관계가 있는 사람은 조사에서 빠져야 해요.'),
+        B.step('3', '조사 중 보호조치', '근무 장소 변경, 휴가 등으로 피해자를 행위자와 분리할 수 있어요.'),
+        B.step('4', '결과 조치', '괴롭힘이 확인되면 행위자는 징계 등 조치를 받고, 피해자가 원하면 근무 장소 변경 등을 요청할 수 있어요.'),
+        B.step('5', '재발 방지', '2차 피해가 없는지 살피고 예방 교육을 해요.'),
+        B.head('보호받을 권리'),
+        B.li('신고자의 신분과 신고 내용은 비밀로 보호돼요.'),
+        B.li('신고나 피해 주장을 이유로 불리한 처우를 해서는 안 돼요.'),
+        B.li('괴롭힘이나 갑질을 숨기거나 필요한 조치를 하지 않은 것도 징계 대상이에요.')
+      ] },
+      { title: '어디에 신고하나요?', sub: '금천구 · 외부 기관 연락처', blocks: [
+        B.call('금천구 인권상담실(민원감사담당관, 구청 10층)', '02-2627-1190', 'tel:0226271190'),
+        B.txt('구 소속 공무원과 직원에 의한 인권침해를 상담하고 조사해요. 금천구에서 일하는 사람이면 신청할 수 있어요.'),
+        B.call('국가인권위원회', '1331', 'tel:1331'),
+        B.call('국민신문고(실명 신고)', '바로가기 ↗', 'https://www.epeople.go.kr'),
+        B.call('대한법률구조공단 무료 법률상담', '132', 'tel:132'),
+        B.li('공무직 근로자는 근로기준법에 따라 고용노동부 지방관서에도 신고할 수 있어요.')
+      ] },
+      { title: '마음이 힘들 때', sub: '상담과 회복 지원', blocks: [
+        B.txt('괴롭힘은 두통, 불면, 우울, 불안 같은 몸과 마음의 증상으로 이어질 수 있어요. 내 잘못이 아니에요.'),
+        B.li('직원 심리상담실 심청이(행정지원과 예약, 매주 화요일 15:00~20:00)'),
+        B.li('공무원 마음건강센터 서울센터 마음나래, 경기센터 온마음샘터'),
+        B.li('자가진단 메뉴에서 우울·불안 상태를 점검해 보세요.'),
+        B.note('스스로를 해치고 싶은 생각이 들면 지금 바로 109(24시간)에 전화하세요.')
+      ] }
+    ];
+    const rtab = s.rightTab || 'complaint';
+    const RLIST = rtab === 'complaint' ? COMPLAINT : BULLY;
+    const focusKey = s.rightFocus || null;
+    const rightsAll = RLIST.map((r, i) => { const key = rtab + i; const on = focusKey === key;
+      return { title: r.title, sub: r.sub, blocks: r.blocks, no: i + 1, key: key, on: on, bg: on ? '#E3EFE7' : 'transparent',
+        jump: () => this.setState({ rightFocus: on ? null : key }) }; });
+    const rights = focusKey ? rightsAll.filter((r) => r.key === focusKey) : rightsAll;
+    const rightTabs = [['complaint', '악성민원 응대'], ['bully', '직장 내 괴롭힘']].map((t) => { const on = rtab === t[0];
+      return { label: t[1], on: on, bg: on ? '#FFFFFF' : 'transparent', fg: on ? '#2F6B4F' : '#55635A', pick: () => this.setState({ rightTab: t[0], rightFocus: null }) }; });
+    const rightIntro = rtab === 'complaint' ? '금천구 특이민원 응대 매뉴얼을 상황별로 정리했어요. 단계별 대응과 말하기 예시를 확인하세요.' : '공무원에게 적용되는 직장 내 괴롭힘(갑질) 기준과 신고·보호 절차를 정리했어요.';
+    const rightSource = rtab === 'complaint' ? '출처: 금천구 특이민원 응대 매뉴얼, 「민원 처리에 관한 법률」 및 시행령' : '출처: 고용노동부 직장 내 괴롭힘 예방·대응 매뉴얼, 공공분야 갑질 근절을 위한 가이드라인(관계부처 합동), 공무원 행동강령, 금천구 인권상담실 안내';
+
+    const METHODS = ['채팅', '전화', '화상', '대면'];
+    const TOPICS = ['직무 스트레스', '민원 응대', '직장 내 갈등', '가족·대인관계', '우울·불안', '기타'];
+    const SLOTS = ['11/30(월) 10:00', '11/30(월) 15:00', '12/1(화) 19:00', '12/2(수) 11:00'];
+    let choices = [], choiceTitle = '';
+    const mk = (arr, key, sel) => arr.map((label) => ({ label: label, border: sel === label ? '#2F6B4F' : '#DDE6E0',
+      pick: () => { const o = { step: s.step + 1 }; o[key] = label; this.setState(o); } }));
+    if (s.step === 1) { choiceTitle = '어떤 방식으로 상담할까요?'; choices = mk(METHODS, 'method', s.method); }
+    if (s.step === 2) { choiceTitle = '어떤 이야기를 나누고 싶나요?'; choices = mk(TOPICS, 'topic', s.topic); }
+    if (s.step === 3) { choiceTitle = '편한 시간을 골라 주세요'; choices = mk(SLOTS, 'slot', s.slot); }
+    const noLeft = s.remaining <= 0;
+
+    const CENTERS = [
+      ['서울센터 (마음나래)', '정부서울청사 본관 2층 209호', '0221004554', 'https://seoul.eap.co.kr/maumnarae', '서울 관할 · 금천구 직원 추천', '#2F6B4F'],
+      ['경기센터 (온마음샘터)', '정부과천청사 후생동 지하 1층', '0221105959', 'https://gwacheon.eap.co.kr/onmaum', '서울·경기 남부 관할', '#FFFFFF']
+    ];
+    const centers = CENTERS.map((c) => ({ name: c[0], addr: c[1], href: 'tel:' + c[2], web: c[3], area: c[4], line: c[5] }));
+    const localCenters = [
+      { name: '심청이', addr: '금천구청 지하 1층', hours: '매주 화요일 15:00~20:00 · 무료 · 행정지원과 담당 주무관을 통해 예약', href: 'tel:0226271022', staff: true, line: '#2F6B4F' },
+      { name: '심리상담 마음쉼', addr: '새움병원 별관 2층 (시흥대로 449)', hours: '평일 09:00~17:00 · 우울·스트레스 상담 · 예약 필수', href: 'tel:028541366', staff: false, line: '#FFFFFF' },
+      { name: '금천구 생명존중센터', addr: '금천구보건소 3층', hours: '평일 09:00~17:00 · 고위험군 관리·상담 · 예약 필수', href: 'tel:0226272212', staff: false, line: '#FFFFFF' }
+    ];
+
+    const TITLES = { home: '금천구 공무원 마음건강', test: '자가진단', selfcare: '셀프케어', rights: '내 권리 안내', counsel: '상담 신청', videos: '셀프케어 · 마음챙김 영상', rain: '셀프케어 · 잠들기 전 빗소리', center: '센터·프로그램 안내', my: 'MY' };
+    const TABS = [['home', '홈'], ['counsel', '상담'], ['selfcare', '마음관리'], ['rights', '콘텐츠'], ['my', 'MY']];
+    const tabs = TABS.map((t) => { const on = s.screen === t[0] || (t[0] === 'selfcare' && (s.screen === 'videos' || s.screen === 'rain'));
+      return { label: t[1], go: go(t[0]), current: on ? 'page' : 'false', color: on ? '#2F6B4F' : '#55635A', weight: on ? 700 : 500, dot: on ? '#2F6B4F' : 'transparent' }; });
+
+    return {
+      screenTitle: TITLES[s.screen], isHome: s.screen === 'home', notHome: s.screen !== 'home', isTest: s.screen === 'test', isSelfcare: s.screen === 'selfcare',
+      isRights: s.screen === 'rights', isCounsel: s.screen === 'counsel', isCenter: s.screen === 'center', isMy: s.screen === 'my',
+      goHome: go('home'), goBack: go((s.screen === 'videos' || s.screen === 'rain') ? 'selfcare' : 'home'), goTest: go('test'), goSelfcare: go('selfcare'), goRights: go('rights'), goCounsel: go('counsel'), goCenter: go('center'),
+      moods: moods, writing: !!mcur && !s.saved, saved: !!mcur && !!s.saved, rec: rec,
+      note: note, noteCount: note.length, onNote: (e) => this.setState({ note: e.target.value }), saveEntry: saveEntry, remaining: s.remaining,
+      testMenu: !tid, inTest: !!tid, scaleTest: !!isScale, suiTest: tid === 'sui', testList: testList, cur: cur,
+      backToList: () => this.setState({ testId: null }),
+      questions: questions, optCols: isScale ? cur.opts.length : 4, canSubmit: !!all && !done, testDone: !!isScale && done, score: score, band: band, dep9: dep9,
+      submitTest: submitScale,
+      resetTest: () => { const a = Object.assign({}, s.ans); a[tid] = []; this.setState({ ans: a, doneT: Object.assign({}, s.doneT, { [tid]: false }) }); },
+      suiQs: suiQs, suiAskStop: sv.q0 === 'yes' && sv.q4 === 'yes', suiStop: s.suiStop || '', onSuiStop: (e) => this.setState({ suiStop: e.target.value }),
+      suiCanSubmit: !!suiComplete && !s.suiDone, suiDone: !!s.suiDone && !!suiComplete, suiRes: suiRes, suiSubmit: suiSubmit,
+      suiReset: () => this.setState({ sui: {}, suiDone: false, suiStop: '' }),
+      testLog: testLog, noTest: testLog.length === 0,
+      breathSize: s.breathing ? PH[s.phase].z : 150, phaseLabel: s.breathing ? PH[s.phase].t : '준비', secLabel: s.breathing ? s.sec : '4초',
+      videos: VIDEOS, videoCount: VIDEOS.length, goVideos: go('videos'), isVideos: s.screen === 'videos',
+      rains: RAINS, rainCount: RAINS.length, goRain: go('rain'), isRain: s.screen === 'rain',
+      cycles: s.cycles, breathBtn: s.breathing ? '멈추기' : '시작하기', toggleBreath: toggleBreath,
+      rights: rights, rightsAll: rightsAll, rightFocused: !!focusKey, showAllRights: () => this.setState({ rightFocus: null }), rightTabs: rightTabs, rightIntro: rightIntro, rightSource: rightSource,
+      stepLabel: s.step <= 4 ? (s.step + ' / 4 단계') : '완료', showChoices: s.step <= 3 && !noLeft, choiceTitle: noLeft ? '' : choiceTitle, choices: choices,
+      st4: s.step === 4, st5: s.step === 5, canBack: s.step > 1 && s.step < 5, method: s.method, topic: s.topic, slot: s.slot,
+      stepBack: () => this.setState({ step: s.step - 1 }),
+      book: () => this.setState({ step: 5, remaining: s.remaining - 1, bookings: s.bookings.concat([{ text: s.slot + ' · ' + s.method + ' · ' + s.topic }]) }),
+      restartCounsel: () => this.setState({ step: 1, method: null, topic: null, slot: null }),
+      centers: centers, localCenters: localCenters,
+      moodLog: s.moodLog, noMood: s.moodLog.length === 0, bookings: s.bookings, noBooking: s.bookings.length === 0,
+      tabs: tabs, sos: s.sos, splash: !s.splashDone, splashOpacity: s.splashFade ? 0 : 1,
+      openSos: () => this.setState({ sos: true }), closeSos: () => this.setState({ sos: false }),
+      sosBreath: () => { this.go('selfcare'); }
+    };
+  }
+}
+</script>
+</body>
+</html>

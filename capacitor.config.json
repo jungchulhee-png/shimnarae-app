@@ -1,0 +1,9 @@
+{
+  "appId": "kr.go.geumcheon.shimnarae",
+  "appName": "쉼,나래",
+  "webDir": "www",
+  "android": {
+    "adjustMarginsForEdgeToEdge": "force",
+    "allowMixedContent": false
+  }
+}
