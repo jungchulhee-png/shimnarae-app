@@ -50,6 +50,9 @@ fs.writeFileSync(path.join(OUT, 'styles.css'), fontCss + '\n' +
 
 fs.writeFileSync(path.join(OUT, 'app.js'),
   `import { DCLogic, boot } from './runtime.js';\nimport { setupNative } from './native.js';\n` +
+  // 앱 버전·빌드 번호·저장소 이름 (MY 화면의 '업데이트 확인'에 씁니다).
+  // GitHub Actions에서 빌드하면 빌드 번호와 저장소 이름이 자동으로 들어갑니다.
+  `window.SHIMNARAE_APP = ${JSON.stringify({ version: cfg.version, build: Number(process.env.GITHUB_RUN_NUMBER || 0), repo: process.env.GITHUB_REPOSITORY || cfg.updateRepo || '' })};\n` +
   `const TEMPLATE = ${JSON.stringify(template.trim())};\n` +
   logic.trim() + '\n' +
   `const app = boot(TEMPLATE, Component, document.getElementById('app'));\nsetupNative(app);\n`);
