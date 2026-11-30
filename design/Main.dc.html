@@ -325,6 +325,15 @@ main > *{flex-shrink:0}
 <sc-if value="{{ notConfirmClear }}" hint-placeholder-val="{{ true }}"><button onClick="{{ askClear }}" style="min-height: 44px; border: 1px solid #DDE6E0; border-radius: 12px; background: #FFFFFF; color: #55635A; font-size: 14px">기록 모두 지우기</button></sc-if>
 <sc-if value="{{ confirmClear }}" hint-placeholder-val="{{ false }}"><div style="background: #FFF4F0; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px"><span style="font-size: 14px; color: #33443A">기분 기록과 자가진단 결과를 모두 지울까요? 되돌릴 수 없어요.</span><div style="display: flex; gap: 8px"><button onClick="{{ cancelClear }}" style="flex: 1; min-height: 44px; border: 1px solid #DDE6E0; border-radius: 12px; background: #FFFFFF; font-size: 14px">취소</button><button onClick="{{ doClear }}" style="flex: 1; min-height: 44px; border: none; border-radius: 12px; background: #B5472E; color: #FFFFFF; font-size: 14px; font-weight: 700">모두 지우기</button></div></div></sc-if>
 </sc-if>
+<section style="background: #FFFFFF; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px; margin-top: 8px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-size: 16px">앱 정보</h2><span style="font-size: 13px; color: #55635A">{{ appVersion }}</span></div>
+<sc-if value="{{ isApp }}" hint-placeholder-val="{{ true }}">
+<span style="font-size: 14px; color: #33443A; line-height: 1.5" aria-live="polite">{{ updText }}</span>
+<sc-if value="{{ updNew }}" hint-placeholder-val="{{ false }}"><a href="{{ updUrl }}" style="min-height: 48px; border-radius: 12px; background: #2F6B4F; color: #FFFFFF; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; text-decoration: none">새 버전 받기</a><span style="font-size: 12px; color: #55635A; line-height: 1.5">받은 파일을 열어 설치하면 지금 앱 위에 덮어 설치돼요. 기분 기록과 자가진단 결과는 그대로 남아요.</span></sc-if>
+<sc-if value="{{ updNotNew }}" hint-placeholder-val="{{ true }}"><button onClick="{{ checkUpdate }}" disabled="{{ updBusy }}" style="min-height: 44px; border: 1px solid #2F6B4F; border-radius: 12px; background: #FFFFFF; color: #2F6B4F; font-size: 14px; font-weight: 700">업데이트 확인</button></sc-if>
+</sc-if>
+<sc-if value="{{ isWeb }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #33443A; line-height: 1.5">웹페이지는 열 때마다 최신 내용이 보여요. 안드로이드 앱은 이 자리에서 업데이트를 확인할 수 있어요.</span></sc-if>
+</section>
 </sc-if>
 
 </main>
@@ -386,7 +395,24 @@ class Component extends DCLogic {
   }
   componentWillUnmount() { clearInterval(this.timer); clearTimeout(this.fadeT); clearTimeout(this.splashT); }
   stopBreath() { clearInterval(this.timer); this.timer = null; }
-  go(screen) { this.stopBreath(); const o = { screen: screen, sos: false, breathing: false }; if (screen === 'test') o.testId = null; this.setState(o); }
+  go(screen) { this.stopBreath(); const o = { screen: screen, sos: false, breathing: false }; if (screen === 'test') o.testId = null; this.setState(o);
+    if (screen === 'my' && this.isNativeApp() && !this.state.upd) this.checkUpdate(); }
+  appInfo() { const w = typeof window !== 'undefined' ? window : {}; return w.SHIMNARAE_APP || { version: '1.2.0', build: 0, repo: '' }; }
+  isNativeApp() { const c = typeof window !== 'undefined' && window.Capacitor; return !!(c && c.isNativePlatform && c.isNativePlatform()); }
+  async checkUpdate() {
+    const info = this.appInfo();
+    this.setState({ upd: { state: 'checking' } });
+    try {
+      if (!info.repo) throw new Error('no repo');
+      const r = await fetch('https://api.github.com/repos/' + info.repo + '/releases/latest', { headers: { Accept: 'application/vnd.github+json' } });
+      if (!r.ok) throw new Error('http ' + r.status);
+      const j = await r.json();
+      const m = /v([\d.]+)-build(\d+)/.exec(j.tag_name || '');
+      const apk = (j.assets || []).find((a) => /\.apk$/i.test(a.name));
+      if (m && apk && Number(m[2]) > Number(info.build || 0)) this.setState({ upd: { state: 'new', ver: m[1], build: m[2], url: apk.browser_download_url } });
+      else this.setState({ upd: { state: 'latest' } });
+    } catch (e) { this.setState({ upd: { state: 'error' } }); }
+  }
   renderVals() {
     const s = this.state;
     const go = (x) => () => this.go(x);
@@ -696,7 +722,7 @@ class Component extends DCLogic {
     ];
 
     const TITLES = { home: '금천구 공무원 마음건강', test: '자가진단', selfcare: '셀프케어', rights: '내 권리 안내', counsel: '상담 신청', videos: '셀프케어 · 마음챙김 영상', rain: '셀프케어 · 잠들기 전 빗소리', center: '센터·프로그램 안내', my: 'MY' };
-    const TABS = [['home', '홈'], ['counsel', '상담'], ['selfcare', '마음관리'], ['rights', '콘텐츠'], ['my', 'MY']];
+    const TABS = [['home', '홈'], ['test', '자가진단'], ['selfcare', '셀프케어'], ['rights', '권리안내'], ['my', 'MY']];
     const tabs = TABS.map((t) => { const on = s.screen === t[0] || (t[0] === 'selfcare' && (s.screen === 'videos' || s.screen === 'rain'));
       return { label: t[1], go: go(t[0]), current: on ? 'page' : 'false', color: on ? '#2F6B4F' : '#55635A', weight: on ? 700 : 500, dot: on ? '#2F6B4F' : 'transparent' }; });
 
@@ -727,6 +753,12 @@ class Component extends DCLogic {
       restartCounsel: () => this.setState({ step: 1, method: null, topic: null, slot: null }),
       centers: centers, localCenters: localCenters,
       moodLog: s.moodLog, noMood: s.moodLog.length === 0,
+      appVersion: (() => { const i = this.appInfo(); return '버전 ' + i.version + (i.build ? ' (빌드 ' + i.build + ')' : ''); })(),
+      isApp: this.isNativeApp(), isWeb: !this.isNativeApp(),
+      updText: (() => { const u = s.upd || {}; return u.state === 'checking' ? '새 버전을 확인하고 있어요…' : u.state === 'latest' ? '최신 버전을 쓰고 있어요.'
+        : u.state === 'new' ? '새 버전 ' + u.ver + '(빌드 ' + u.build + ')이 나왔어요.' : u.state === 'error' ? '업데이트를 확인하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.' : '업데이트 확인을 눌러 새 버전이 있는지 알아보세요.'; })(),
+      updNew: !!(s.upd && s.upd.state === 'new'), updUrl: (s.upd && s.upd.url) || '#', updBusy: !!(s.upd && s.upd.state === 'checking'),
+      updNotNew: !(s.upd && s.upd.state === 'new'), checkUpdate: () => this.checkUpdate(),
       hasRecords: s.moodLog.length > 0 || Object.keys(s.results || {}).length > 0 || (s.testHist || []).length > 0, confirmClear: !!s.confirmClear, notConfirmClear: !s.confirmClear,
       askClear: () => this.setState({ confirmClear: true }), cancelClear: () => this.setState({ confirmClear: false }),
       doClear: () => { try { localStorage.removeItem('shimnarae.v1'); } catch (e) {} this.setState({ moodLog: [], results: {}, testHist: [], confirmClear: false }); }, bookings: s.bookings, noBooking: s.bookings.length === 0,
